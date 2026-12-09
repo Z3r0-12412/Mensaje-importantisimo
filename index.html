@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Algo que quiero decirte</title>
+<meta name="claude:search" content="Página romántica e interactiva con fondo pastel, listones y corazones flotantes. Muestra una pregunta con botones Sí y No, una carta de amor y una propuesta final para ser novios. Parecida a una tarjeta o invitación romántica digital para compartir por celular.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&display=swap" rel="stylesheet">
+<style>
+:root{
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+  --bg1:#fde4ef; --bg2:#ece0ff; --bg3:#ffeede;
+  --ink:#5b21b6; --ink-soft:#7c3aed;
+  --card:rgba(255,255,255,.78);
+  --rb1:#f9a8d4; --rb2:#c4b5fd;
+  --btn-yes:linear-gradient(135deg,#fbcfe8,#e9d5ff);
+  --btn-no:rgba(255,255,255,.85);
+  --script:'Great Vibes','Snell Roundhand','Brush Script MT',cursive;
+  --serif:'Cormorant Garamond',Georgia,'Times New Roman',serif;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){--bg1:#4a2152;--bg2:#2f1e5c;--bg3:#52264a;--rb1:#d27cb0;--rb2:#9a85e0}
+}
+:root[data-theme="dark"]{--bg1:#4a2152;--bg2:#2f1e5c;--bg3:#52264a;--rb1:#d27cb0;--rb2:#9a85e0}
+*,*::before,*::after{box-sizing:inherit}
+html{height:100%;scroll-padding-top:env(safe-area-inset-top,0px)}
+body{
+  height:100%;margin:0;overflow-x:hidden;overflow-y:auto;
+  font-family:var(--serif);color:var(--ink);
+  background:var(--bg1);
+  background:linear-gradient(160deg,var(--bg1) 0%,var(--bg2) 55%,var(--bg3) 100%) fixed;
+  -webkit-tap-highlight-color:transparent;
+}
+/* Listón decorado */
+.frame{position:fixed;top:env(safe-area-inset-top,0px);bottom:env(safe-area-inset-bottom,0px);left:0;right:0;pointer-events:none;z-index:20;
+  border:16px solid transparent;
+  border-image:repeating-linear-gradient(135deg,var(--rb1) 0 12px,#fff 12px 15px,var(--rb2) 15px 27px,#fff 27px 30px) 16;
+  filter:drop-shadow(0 2px 6px rgba(124,58,237,.18));
+}
+.frame::after{content:"";position:absolute;inset:-9px;border:1.5px dashed rgba(255,255,255,.95);border-radius:2px}
+.bow{position:fixed;width:74px;height:52px;z-index:21;pointer-events:none;filter:drop-shadow(0 2px 4px rgba(124,58,237,.25))}
+.bow.tl{top:calc(env(safe-area-inset-top,0px) - 6px);left:-8px;transform:rotate(-32deg)}
+.bow.tr{top:calc(env(safe-area-inset-top,0px) - 6px);right:-8px;transform:rotate(32deg)}
+.bow.bl{bottom:calc(env(safe-area-inset-bottom,0px) - 6px);left:-8px;transform:rotate(212deg)}
+.bow.br{bottom:calc(env(safe-area-inset-bottom,0px) - 6px);right:-8px;transform:rotate(148deg)}
+/* Capas de corazones */
+.layer{position:fixed;inset:0;overflow:hidden;pointer-events:none}
+#hearts{z-index:1}
+#fx{z-index:40}
+.fh{position:absolute;bottom:-40px;opacity:0;animation:floatUp linear forwards}
+@keyframes floatUp{
+  0%{transform:translate(0,0) rotate(0);opacity:0}
+  10%{opacity:.75}
+  50%{transform:translate(var(--sway),-55vh) rotate(12deg)}
+  90%{opacity:.6}
+  100%{transform:translate(calc(var(--sway)*-1),-115vh) rotate(-12deg);opacity:0}
+}
+.bh{position:absolute;transform:translate(-50%,-50%);animation:burst .95s ease-out forwards}
+@keyframes burst{
+  0%{transform:translate(-50%,-50%) scale(.3);opacity:1}
+  100%{transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(1.1);opacity:0}
+}
+.rain{position:absolute;top:-40px;animation:fall linear forwards}
+@keyframes fall{
+  0%{transform:translateY(0) rotate(0);opacity:1}
+  100%{transform:translateY(112vh) rotate(var(--rot));opacity:.9}
+}
+/* Escenario y tarjeta */
+.stage{position:relative;z-index:5;min-height:100%;display:flex;align-items:center;justify-content:center;padding:44px 34px}
+.card{
+  width:100%;max-width:520px;background:var(--card);
+  border:1.5px solid rgba(255,255,255,.9);border-radius:26px;
+  padding:clamp(22px,6vw,38px) clamp(18px,5vw,34px);
+  box-shadow:0 14px 40px rgba(124,58,237,.18);
+  backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
+  text-align:center;
+}
+.screen{display:none}
+.screen.active{display:block;animation:appear .8s ease both}
+@keyframes appear{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:none}}
+h1,h2{font-family:var(--script);font-weight:400;margin:0 0 .4em;line-height:1.15;color:var(--ink)}
+h1{font-size:clamp(2rem,8.4vw,2.9rem)}
+.big{font-size:clamp(2.4rem,11vw,3.6rem)}
+p{margin:0 0 1em;font-size:clamp(1.12rem,4.4vw,1.3rem);line-height:1.7;font-weight:500;color:var(--ink)}
+.lead{font-size:clamp(1.2rem,4.8vw,1.4rem);font-style:italic;margin-bottom:1.4em}
+.heart-big{display:block;font-size:clamp(3rem,16vw,4.4rem);line-height:1;margin:.1em 0 .3em;animation:beat 1.3s ease-in-out infinite}
+@keyframes beat{0%,100%{transform:scale(1)}15%{transform:scale(1.18)}30%{transform:scale(1)}45%{transform:scale(1.12)}}
+/* Botones */
+.buttons{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:14px;padding:12px 8px;margin-top:.4em}
+button{
+  font:inherit;font-family:var(--serif);font-weight:600;font-size:1.25rem;color:var(--ink);
+  min-width:124px;min-height:50px;padding:10px 26px;border-radius:999px;cursor:pointer;
+  border:2px solid var(--ink-soft);background:var(--btn-no);
+  box-shadow:0 5px 14px rgba(124,58,237,.2);
+  transition:transform .35s cubic-bezier(.3,1.6,.5,1),box-shadow .2s;
+  touch-action:manipulation;
+}
+button.yes{background:var(--btn-yes)}
+button:hover{box-shadow:0 8px 20px rgba(124,58,237,.3)}
+button:active{transform:scale(.94)}
+button:focus-visible{outline:3px solid #f472b6;outline-offset:3px}
+button.wide{min-width:0;padding:12px 28px}
+.hint{min-height:1.8em;font-style:italic;font-size:1.1rem;margin:.6em 0 0;color:var(--ink-soft)}
+/* Animaciones de respuesta */
+.shake{animation:shake .6s ease}
+@keyframes shake{0%,100%{transform:translateX(0)}15%{transform:translateX(-10px) rotate(-1deg)}30%{transform:translateX(9px) rotate(1deg)}45%{transform:translateX(-7px)}60%{transform:translateX(6px)}80%{transform:translateX(-3px)}}
+.wobble{animation:wobble .7s ease}
+@keyframes wobble{0%,100%{transform:rotate(0)}20%{transform:rotate(-7deg)}40%{transform:rotate(6deg)}60%{transform:rotate(-4deg)}80%{transform:rotate(2deg)}}
+.pop{animation:pop .8s cubic-bezier(.3,1.6,.5,1)}
+@keyframes pop{0%{transform:scale(.4);opacity:0}100%{transform:scale(1);opacity:1}}
+/* Revelado de la carta */
+.reveal{opacity:0;transform:translateY(10px);animation:rv .9s ease forwards;animation-delay:var(--d,0s)}
+@keyframes rv{to{opacity:1;transform:none}}
+/* Cortina de transición */
+.curtain{position:fixed;inset:0;z-index:60;display:grid;place-items:center;pointer-events:none;opacity:0;transition:opacity .6s ease;
+  background:radial-gradient(circle,#fbcfe8 0%,#e9d5ff 70%,#ddd0ff 100%)}
+.curtain.on{opacity:1;pointer-events:auto}
+.curtain span{font-size:28vmin;animation:beat 1s ease-in-out infinite}
+.small{font-size:1rem;min-height:40px;min-width:0;padding:6px 18px;margin-top:1.2em;font-weight:500;opacity:.85}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+  .reveal{opacity:1;transform:none}
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="bow" viewBox="0 0 100 70">
+      <path d="M46 40 L28 68 L43 62 L50 68 L54 44Z" fill="#f9a8d4" stroke="#e879b9" stroke-width="2" stroke-linejoin="round"/>
+      <path d="M54 40 L72 68 L57 62 L50 68 L46 44Z" fill="#c4b5fd" stroke="#a78bfa" stroke-width="2" stroke-linejoin="round"/>
+      <path d="M50 35 C30 4 2 8 6 32 C9 56 35 48 50 35Z" fill="#f9a8d4" stroke="#e879b9" stroke-width="2"/>
+      <path d="M50 35 C70 4 98 8 94 32 C91 56 65 48 50 35Z" fill="#f9a8d4" stroke="#e879b9" stroke-width="2"/>
+      <circle cx="50" cy="36" r="9" fill="#c4b5fd" stroke="#a78bfa" stroke-width="2"/>
+    </symbol>
+  </defs>
+</svg>
+<div class="frame" aria-hidden="true"></div>
+<svg class="bow tl" aria-hidden="true"><use href="#bow"/></svg>
+<svg class="bow tr" aria-hidden="true"><use href="#bow"/></svg>
+<svg class="bow bl" aria-hidden="true"><use href="#bow"/></svg>
+<svg class="bow br" aria-hidden="true"><use href="#bow"/></svg>
+<div id="hearts" class="layer" aria-hidden="true"></div>
+<div id="fx" class="layer" aria-hidden="true"></div>
+<div id="curtain" class="curtain" aria-hidden="true"><span>💜</span></div>
+
+<main class="stage">
+  <div class="card" id="card">
+
+    <section id="s-intro" class="screen active">
+      <span class="heart-big" aria-hidden="true">💌</span>
+      <h1>Desde hace mucho tiempo quería decirte algo, pero necesito que confirmes si quieres saberlo o no.</h1>
+      <div class="buttons">
+        <button type="button" class="yes" id="intro-yes">Sí</button>
+        <button type="button" id="intro-no">No</button>
+      </div>
+    </section>
+
+    <section id="s-no" class="screen">
+      <span class="heart-big" aria-hidden="true">💘</span>
+      <h2 class="big">No puedes, mi corazón ya es tuyo, quieras o no.</h2>
+      <div class="buttons">
+        <button type="button" class="yes wide" id="no-back">Está bien, quiero saberlo</button>
+      </div>
+    </section>
+
+    <section id="s-story" class="screen">
+      <p class="reveal" style="--d:.2s">Hace tiempo que quiero decirte algo, pero no encontraba la manera. Te has vuelto demasiado importante para mí durante todo este tiempo que llevamos conociéndonos. A pesar de que este es un proceso largo y de que nunca terminamos de conocer completamente al otro, quiero formalizar lo que estamos construyendo.</p>
+      <p class="reveal" style="--d:2.2s">Cada día a tu lado me hace muy feliz; basta con escuchar tu nombre para alegrarme. Mi corazón te pertenece y es solamente tuyo.</p>
+      <p class="reveal" style="--d:4.2s">Con esta página web que creé exclusivamente para ti, quería hacerte una pregunta:</p>
+      <h2 class="big reveal" style="--d:6s">¿Quieres ser mi novia?</h2>
+      <div class="buttons reveal" style="--d:7s">
+        <button type="button" class="yes" id="q-yes">Sí</button>
+        <button type="button" id="q-no">No</button>
+      </div>
+      <p class="hint" id="hint" aria-live="polite"></p>
+    </section>
+
+    <section id="s-done" class="screen">
+      <span class="heart-big" aria-hidden="true">💜</span>
+      <h2 class="big">¡Sí!</h2>
+      <p>Muchas gracias por aceptar ser mi novia, contigo quiero lograr muchas cosas, entre ellas claro esta acompañarte por todo el tiempo que quieras, estar ahí para cuando lo necesites, y siempre tratarte con mucho amor, desde hoy no solo es un simple "Sí" es un compromiso de mi parte para amarte, quererte y respetarte por siempre.</p>
+      <button type="button" class="small" id="restart">Volver a ver</button>
+    </section>
+
+  </div>
+</main>
+
+<script>
+(function(){
+  var $=function(s){return document.querySelector(s)};
+  var reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var EM=['💜','💗','💖','💕','🌸','✨','🤍'];
+  var layer=$('#hearts'),fx=$('#fx'),card=$('#card'),curtain=$('#curtain');
+  var noCount=0,timers=[];
+
+  function rnd(a,b){return a+Math.random()*(b-a)}
+  function pick(l){return l[Math.floor(Math.random()*l.length)]}
+
+  /* Corazones flotantes de fondo */
+  function floatHeart(){
+    if(layer.childElementCount>36)return;
+    var h=document.createElement('span');
+    h.className='fh';h.textContent=pick(EM);
+    h.style.left=rnd(2,96)+'%';
+    h.style.fontSize=rnd(14,32)+'px';
+    h.style.animationDuration=rnd(8,14)+'s';
+    h.style.setProperty('--sway',rnd(-40,40)+'px');
+    h.addEventListener('animationend',function(){h.remove()});
+    layer.appendChild(h);
+  }
+  if(!reduce){setInterval(function(){if(!document.hidden)floatHeart()},700)}
+
+  /* Explosión de corazones desde un punto */
+  function burst(x,y,n,list,dist){
+    if(reduce)return;
+    for(var i=0;i<n;i++){
+      var s=document.createElement('span');
+      s.className='bh';s.textContent=pick(list||EM);
+      var a=Math.PI*2*i/n+rnd(-.2,.2),r=(dist||140)*rnd(.55,1.2);
+      s.style.left=x+'px';s.style.top=y+'px';
+      s.style.fontSize=rnd(18,34)+'px';
+      s.style.setProperty('--dx',Math.cos(a)*r+'px');
+      s.style.setProperty('--dy',Math.sin(a)*r+'px');
+      s.addEventListener('animationend',function(){this.remove()});
+      fx.appendChild(s);
+    }
+  }
+  function burstFrom(el,n,list,dist){
+    var r=el.getBoundingClientRect();
+    burst(r.left+r.width/2,r.top+r.height/2,n,list,dist);
+  }
+  /* Lluvia de corazones (celebración) */
+  function rain(n){
+    if(reduce)return;
+    for(var i=0;i<n;i++){
+      (function(i){
+        timers.push(setTimeout(function(){
+          var s=document.createElement('span');
+          s.className='rain';s.textContent=pick(EM);
+          s.style.left=rnd(0,97)+'%';
+          s.style.fontSize=rnd(18,38)+'px';
+          s.style.animationDuration=rnd(3,5.5)+'s';
+          s.style.setProperty('--rot',rnd(-240,240)+'deg');
+          s.addEventListener('animationend',function(){s.remove()});
+          fx.appendChild(s);
+        },i*90));
+      })(i);
+    }
+  }
+
+  function show(id){
+    var all=document.querySelectorAll('.screen');
+    for(var i=0;i<all.length;i++)all[i].classList.remove('active');
+    $(id).classList.add('active');
+    window.scrollTo(0,0);document.body.scrollTop=0;
+  }
+  function animate(el,cls){
+    el.classList.remove(cls);void el.offsetWidth;el.classList.add(cls);
+    el.addEventListener('animationend',function f(){el.classList.remove(cls);el.removeEventListener('animationend',f)});
+  }
+  /* Transición romántica con cortina de corazón */
+  function transition(fn){
+    curtain.classList.add('on');
+    setTimeout(function(){
+      fn();
+      setTimeout(function(){curtain.classList.remove('on')},250);
+    },reduce?50:1000);
+  }
+
+  /* Pantalla inicial */
+  $('#intro-yes').addEventListener('click',function(){
+    burstFrom(this,22,['💜','💗','💖','💕'],170);
+    transition(function(){show('#s-story');startStory()});
+  });
+  $('#intro-no').addEventListener('click',function(){
+    animate(card,'shake');
+    burstFrom(this,14,['💘','💔','💗'],130);
+    show('#s-no');
+    var h=$('#s-no .heart-big');animate(h,'pop');
+    setTimeout(function(){burstFrom(h,20,['💘','💖','💜'],150)},350);
+  });
+  $('#no-back').addEventListener('click',function(){
+    burstFrom(this,18,['💜','💗','💖'],150);
+    transition(function(){show('#s-story');startStory()});
+  });
+
+  /* Pregunta final */
+  var msgs=['¿Segura? 🥺','Piénsalo otra vez… 💭','Mira cómo crece el Sí 👀','Mi corazón no se rinde 💜','Última oportunidad… 😌'];
+  var qYes=$('#q-yes'),qNo=$('#q-no'),hint=$('#hint');
+
+  function startStory(){
+    noCount=0;hint.textContent='';
+    qYes.style.transform='';qNo.textContent='No';
+    var s=$('#s-story');
+    var rv=s.querySelectorAll('.reveal');
+    for(var i=0;i<rv.length;i++){var e=rv[i];e.style.animation='none';void e.offsetWidth;e.style.animation=''}
+  }
+  function accept(btn){
+    burstFrom(btn,26,EM,190);
+    transition(function(){
+      show('#s-done');animate($('#s-done .heart-big'),'pop');
+      rain(55);
+    });
+  }
+  qYes.addEventListener('click',function(){accept(this)});
+  qNo.addEventListener('click',function(){
+    if(noCount>=msgs.length){accept(this);return}
+    animate(card,'shake');
+    burstFrom(this,8,['💔','🥺','💭'],90);
+    hint.textContent=msgs[noCount];animate(hint,'wobble');
+    noCount++;
+    var sc=Math.min(1+noCount*.07,1.3);
+    qYes.style.transform='scale('+sc+')';
+    if(noCount>=msgs.length)qNo.textContent='Está bien, sí 💜';
+  });
+
+  $('#restart').addEventListener('click',function(){
+    for(var i=0;i<timers.length;i++)clearTimeout(timers[i]);timers=[];
+    transition(function(){show('#s-intro')});
+  });
+})();
+</script>
+</body>
+</html>
